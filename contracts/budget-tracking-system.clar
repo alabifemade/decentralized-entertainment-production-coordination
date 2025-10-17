@@ -1,0 +1,10 @@
+;; Budget Tracking System
+(define-constant CONTRACT-OWNER tx-sender)
+(define-data-var next-expense-id uint u1)
+(define-map expenses uint { production-id: uint, category: (string-ascii 32), amount: uint, approver: principal })
+(define-public (record-expense (production-id uint) (category (string-ascii 32)) (amount uint))
+  (let ((id (var-get next-expense-id)))
+    (var-set next-expense-id (+ id u1))
+    (map-set expenses id { production-id: production-id, category: category, amount: amount, approver: tx-sender })
+    (ok id)))
+(define-read-only (get-expense (id uint)) (map-get? expenses id))

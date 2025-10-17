@@ -1,0 +1,10 @@
+;; Production Schedule Coordinator
+(define-constant CONTRACT-OWNER tx-sender)
+(define-data-var next-id uint u1)
+(define-map productions uint { name: (string-ascii 64), coordinator: principal, budget: uint, status: (string-ascii 16) })
+(define-public (create-production (name (string-ascii 64)) (budget uint))
+  (let ((id (var-get next-id)))
+    (var-set next-id (+ id u1))
+    (map-set productions id { name: name, coordinator: tx-sender, budget: budget, status: "planning" })
+    (ok id)))
+(define-read-only (get-production (id uint)) (map-get? productions id))
